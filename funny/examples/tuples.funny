@@ -1,0 +1,32 @@
+// Многозначный возврат: порядок значений = порядок в returns.
+divide(a: int, b: int) returns q: int, r: int
+{
+  q = a / b;
+  r = a - q * b;
+}
+
+stats(a: int, b: int) returns s: int, d: int, p: int
+{
+  s = a + b;
+  d = a - b;
+  p = a * b;
+}
+
+caller(a: int, b: int) returns q: int, r: int
+{
+  q, r = divide(a, b);
+  q = q + 1;
+}
+
+useStats(a: int, b: int) returns r: int uses s: int, d: int, p: int
+{
+  s, d, p = stats(a, b);
+  r = s * 10000 + d * 100 + p;
+}
+
+mixed(x: int, a: int[]) returns y: int, b: int[]
+{
+  y = x * 2;
+  b = a;
+  b[0] = x;
+}

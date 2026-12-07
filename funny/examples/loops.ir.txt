@@ -1,0 +1,187 @@
+# оптимизации: alg,const,dce
+
+== sumto ==
+-- IR до --
+entry:
+  s = mov 0
+  i = mov 1
+L1:
+  br <= i n L2 L3
+L2:
+  s = add s i
+  i = add i 1
+  jmp L1
+L3:
+  ret s
+-- IR после --
+entry:
+  s = mov 0
+  i = mov 1
+L1:
+  br <= i n L2 L3
+L2:
+  s = add s i
+  i = add i 1
+  jmp L1
+L3:
+  ret s
+-- раскраска временных (после) --
+  (нет временных)
+-- метрики (до -> после) --
+  instrs     7 ->    7
+  blocks     4 ->    4
+  temps      0 ->    0
+  colors     0 ->    0
+
+== fact ==
+-- IR до --
+entry:
+  r = mov 1
+  i = mov 2
+L1:
+  br <= i n L2 L3
+L2:
+  r = mul r i
+  i = add i 1
+  jmp L1
+L3:
+  ret r
+-- IR после --
+entry:
+  r = mov 1
+  i = mov 2
+L1:
+  br <= i n L2 L3
+L2:
+  r = mul r i
+  i = add i 1
+  jmp L1
+L3:
+  ret r
+-- раскраска временных (после) --
+  (нет временных)
+-- метрики (до -> после) --
+  instrs     7 ->    7
+  blocks     4 ->    4
+  temps      0 ->    0
+  colors     0 ->    0
+
+== gcd ==
+-- IR до --
+entry:
+  a = mov x
+  b = mov y
+L1:
+  br != b 0 L2 L3
+L2:
+  r = mov a
+  a = mov b
+  %t2 = div r b
+  %t1 = mul %t2 b
+  b = sub r %t1
+  jmp L1
+L3:
+  r = mov a
+  ret r
+-- IR после --
+entry:
+  a = mov x
+  b = mov y
+L1:
+  br != b 0 L2 L3
+L2:
+  r = mov a
+  a = mov b
+  %t2 = div r b
+  %t1 = mul %t2 b
+  b = sub r %t1
+  jmp L1
+L3:
+  r = mov a
+  ret r
+-- раскраска временных (после) --
+  %t1:c0, %t2:c0
+-- метрики (до -> после) --
+  instrs    11 ->   11
+  blocks     4 ->    4
+  temps      2 ->    2
+  colors     1 ->    1
+
+== sumarr ==
+-- IR до --
+entry:
+  s = mov 0
+  i = mov 0
+L1:
+  %t1 = alen a
+  br < i %t1 L2 L3
+L2:
+  %t4 = aload a i
+  %t3 = mul %t4 2
+  %t2 = add s %t3
+  %t5 = aload a i
+  s = sub %t2 %t5
+  i = add i 1
+  jmp L1
+L3:
+  ret s
+-- IR после --
+entry:
+  s = mov 0
+  i = mov 0
+L1:
+  %t1 = alen a
+  br < i %t1 L2 L3
+L2:
+  %t4 = aload a i
+  %t3 = add %t4 %t4
+  %t2 = add s %t3
+  %t5 = aload a i
+  s = sub %t2 %t5
+  i = add i 1
+  jmp L1
+L3:
+  ret s
+-- раскраска временных (после) --
+  %t1:c0, %t2:c0, %t3:c0, %t4:c0, %t5:c1
+-- метрики (до -> после) --
+  instrs    12 ->   12
+  blocks     4 ->    4
+  temps      5 ->    5
+  colors     2 ->    2
+
+== fill ==
+-- IR до --
+entry:
+  b = mov a
+  i = mov 0
+L1:
+  %t1 = alen a
+  br < i %t1 L2 L3
+L2:
+  %t2 = add v 0
+  b = aupd b i %t2
+  i = add i 1
+  jmp L1
+L3:
+  ret b
+-- IR после --
+entry:
+  b = mov a
+  i = mov 0
+L1:
+  %t1 = alen a
+  br < i %t1 L2 L3
+L2:
+  b = aupd b i v
+  i = add i 1
+  jmp L1
+L3:
+  ret b
+-- раскраска временных (после) --
+  %t1:c0
+-- метрики (до -> после) --
+  instrs     9 ->    8
+  blocks     4 ->    4
+  temps      2 ->    1
+  colors     1 ->    1

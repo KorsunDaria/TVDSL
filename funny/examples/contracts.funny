@@ -1,0 +1,31 @@
+// Контракты и assert/assume. В байт-код попадают ТОЛЬКО с флагом --runtime-asserts.
+abs(x: int)
+  requires x > -2147483647
+  returns y: int
+  ensures y >= 0
+{
+  if (x < 0) y = -x; else y = x;
+}
+
+sumto(n: int)
+  requires n >= 0
+  returns s: int
+  ensures s >= 0
+  uses i: int
+{
+  s = 0;
+  i = 0;
+  while (i < n)
+    invariant s >= 0 and i <= n
+  {
+    i = i + 1;
+    s = s + i;
+  }
+  assert i == n;
+}
+
+wrong(x: int) returns y: int ensures y > x
+{
+  assume x >= 0;
+  y = x;
+}
